@@ -1,0 +1,16 @@
+[Unit]
+Description=VECTARA Beta Compose Stack
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/vectara/apps/beta
+RemainAfterExit=yes
+ExecStart=/usr/bin/docker compose --env-file /srv/vectara/apps/beta/.env -f /srv/vectara/apps/beta/compose/docker-compose.yml up -d --build
+ExecStop=/usr/bin/docker compose --env-file /srv/vectara/apps/beta/.env -f /srv/vectara/apps/beta/compose/docker-compose.yml down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

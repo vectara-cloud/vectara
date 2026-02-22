@@ -1,0 +1,43 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build and test API module
+        run: |
+          cd apps/api/app
+          go mod tidy
+          go test ./...
+          go build ./cmd/server
+
+  beta-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build and test beta module
+        run: |
+          cd apps/beta/app
+          go mod tidy
+          go test ./...
+          go build ./cmd/server
+
+  docker-compose-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose files
+        run: |
+          docker compose -f apps/api/compose/docker-compose.yml config -q
+          docker compose -f apps/beta/compose/docker-compose.yml config -q

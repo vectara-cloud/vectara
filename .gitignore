@@ -1,0 +1,12 @@
+# Secrets
+apps/api/.env
+apps/beta/.env
+
+# Runtime data
+apps/api/data/
+apps/beta/data/
+apps/api/logs/
+apps/beta/logs/
+
+# Local build artifacts
+*.log
