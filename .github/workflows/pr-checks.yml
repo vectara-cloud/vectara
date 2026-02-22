@@ -3,8 +3,32 @@ name: PR Checks
 on:
   pull_request:
     branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Dependency review (block vulnerable deps)
+        uses: actions/dependency-review-action@v4
+
   api-tests:
     runs-on: ubuntu-latest
     steps:
@@ -19,6 +43,20 @@ jobs:
           go test ./...
           go build ./cmd/server
 
+  api-vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - name: Run govulncheck on API
+        run: |
+          cd apps/api/app
+          govulncheck ./...
+
   beta-tests:
     runs-on: ubuntu-latest
     steps:
@@ -32,6 +70,20 @@ jobs:
           go mod tidy
           go test ./...
           go build ./cmd/server
+
+  beta-vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - name: Run govulncheck on Beta
+        run: |
+          cd apps/beta/app
+          govulncheck ./...
 
   docker-compose-validate:
     runs-on: ubuntu-latest

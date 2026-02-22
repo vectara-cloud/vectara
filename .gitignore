@@ -1,12 +1,42 @@
 # Secrets
-apps/api/.env
-apps/beta/.env
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+ops/monitor.env
 
 # Runtime data
 apps/api/data/
 apps/beta/data/
 apps/api/logs/
 apps/beta/logs/
+backups/
 
-# Local build artifacts
+# Build and test artifacts
+bin/
+build/
+dist/
+coverage/
 *.log
+*.out
+*.test
+
+# Temp files
+tmp/
+.tmp/
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+
+# Keep GitHub lean: ignore docs/notes and generic yaml/markdown by default
+docs/
+*.md
+*.yml
+*.yaml
+
+# Keep deployment-critical files trackable
+!apps/**/docker-compose.yml
+!apps/**/compose/*.yml
+!.github/workflows/*.yml
